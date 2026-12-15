@@ -60,16 +60,28 @@ function finalizarNoite() {
       class="back-button"
       @click="$emit('voltar')"
     >
-      ← Voltar
+      ← Voltar aos jogos
     </button>
 
-    <h1>Salem 1692</h1>
+    <header class="game-header">
+      <h1>Salem 1692</h1>
 
-    <div v-if="!emReproducao">
-      <h2>Selecione o acontecimento</h2>
+      <p v-if="!emReproducao">
+        Escolha os acontecimentos que serão narrados
+      </p>
+    </header>
+
+    <section v-if="!emReproducao" class="selection">
+      <div class="section-title">
+        <span>ACONTECIMENTOS</span>
+
+        <span class="selected-count">
+          {{ selecionados.length }} selecionado(s)
+        </span>
+      </div>
 
       <div class="cards">
-        <div
+        <article
           v-for="personagem in personagens"
           :key="personagem.id"
           class="card"
@@ -89,110 +101,483 @@ function finalizarNoite() {
           >
             ✓
           </div>
-        </div>
+        </article>
+      </div>
+
+      <div class="action">
+        <button
+          class="start-button"
+          @click="iniciarNoite"
+        >
+          <span>▶</span>
+          Iniciar noite
+        </button>
+      </div>
+    </section>
+
+    <section v-else class="player">
+      <div class="player-header">
+        <span class="player-label">NARRAÇÃO</span>
+
+        <h2>{{ personagemAtual.nome }}</h2>
+
+        <p>
+          {{ indiceAtual + 1 }} de {{ fila.length }}
+        </p>
+      </div>
+
+      <div class="video-wrapper">
+        <video
+          :src="personagemAtual.video"
+          controls
+          autoplay
+          @ended="proximoVideo"
+        />
       </div>
 
       <button
-        class="start-button"
-        @click="iniciarNoite"
+        class="finish-button"
+        @click="finalizarNoite"
       >
-        ▶ Iniciar noite
-      </button>
-    </div>
-
-    <div v-else class="player">
-      <h2>{{ personagemAtual.nome }}</h2>
-
-      <video
-        :src="personagemAtual.video"
-        controls
-        autoplay
-        @ended="proximoVideo"
-      />
-
-      <p>
-        {{ indiceAtual + 1 }} / {{ fila.length }}
-      </p>
-
-      <button @click="finalizarNoite">
         Encerrar noite
       </button>
-    </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
-.game {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 20px;
+* {
+  box-sizing: border-box;
 }
 
-.back-button {
-  margin-bottom: 20px;
+.game {
+  min-height: 100vh;
+  width: 100%;
+
+  padding: 30px 30px 60px;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.025),
+      transparent 60%
+    ),
+    linear-gradient(
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px
+    ),
+    #101114;
+
+  background-size:
+    auto,
+    32px 32px,
+    32px 32px,
+    auto;
+
+  color: #f2f0eb;
 }
+
+/* Voltar */
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 8px 12px;
+
+  border: 1px solid #34363b;
+  border-radius: 6px;
+
+  background: #17191d;
+  color: #b9b6ae;
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.back-button:hover {
+  color: #f2f0eb;
+  border-color: #c9a45c;
+  background: #1e2126;
+}
+
+/* Cabeçalho */
+
+.game-header {
+  max-width: 1100px;
+  margin: 25px auto 40px;
+
+  text-align: center;
+}
+
+.game-header h1 {
+  margin: 0;
+
+  color: #f2f0eb;
+
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+
+  letter-spacing: 0.04em;
+}
+
+.game-header p {
+  margin: 10px 0 0;
+
+  color: #b9b6ae;
+
+  font-size: 15px;
+}
+
+/* Seleção */
+
+.selection {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 18px;
+
+  padding-bottom: 10px;
+
+  border-bottom: 1px solid #34363b;
+
+  color: #c9a45c;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  letter-spacing: 0.12em;
+}
+
+.selected-count {
+  color: #77756f;
+
+  font-size: 11px;
+  font-weight: 500;
+
+  letter-spacing: 0;
+}
+
+/* Cartas */
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 180px));
+
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
   gap: 16px;
-  margin-top: 20px;
 }
 
 .card {
   position: relative;
-  width: 100%;
-  cursor: pointer;
-  border: 3px solid transparent;
-  border-radius: 8px;
+
   overflow: hidden;
+
+  aspect-ratio: 2 / 3;
+
+  border: 2px solid #34363b;
+  border-radius: 8px;
+
+  background: #17191d;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.4);
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+
+  border-color: #77756f;
+
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.6);
 }
 
 .card img {
-  display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+
+  transition: transform 0.3s ease;
 }
 
-.card.selecionada {
-  border-color: #42b883;
+.card:hover img {
+  transform: scale(1.04);
 }
+
+/* Carta selecionada */
+
+.card.selecionada {
+  border-color: #c9a45c;
+
+  box-shadow:
+    0 0 0 1px #c9a45c,
+    0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+.card.selecionada::after {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  border: 3px solid rgba(201, 164, 92, 0.35);
+
+  pointer-events: none;
+}
+
+/* Check */
 
 .check {
   position: absolute;
+
   top: 8px;
   right: 8px;
-  width: 28px;
-  height: 28px;
+
+  z-index: 2;
+
+  width: 30px;
+  height: 30px;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #42b883;
-  color: white;
+
+  border: 2px solid #f2f0eb;
   border-radius: 50%;
-  font-weight: bold;
+
+  background: #c9a45c;
+
+  color: #101114;
+
+  font-size: 17px;
+  font-weight: 900;
+
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Botão iniciar */
+
+.action {
+  display: flex;
+  justify-content: center;
+
+  margin-top: 35px;
 }
 
 .start-button {
-  margin-top: 25px;
+  min-width: 220px;
+
+  padding: 14px 24px;
+
+  border: 1px solid #c9a45c;
+  border-radius: 7px;
+
+  background: #c9a45c;
+  color: #101114;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  letter-spacing: 0.04em;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.4);
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.start-button span {
+  margin-right: 7px;
+}
+
+.start-button:hover {
+  transform: translateY(-2px);
+
+  background: #dfbb72;
+
+  box-shadow:
+    0 12px 25px rgba(0, 0, 0, 0.55);
+}
+
+/* Player */
+
+.player {
+  width: min(900px, 100%);
+  margin: 0 auto;
+
+  text-align: center;
+}
+
+.player-header {
+  margin-bottom: 25px;
+}
+
+.player-label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #c9a45c;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 0.15em;
+}
+
+.player-header h2 {
+  margin: 0;
+
+  color: #f2f0eb;
+
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+.player-header p {
+  margin: 8px 0 0;
+
+  color: #77756f;
+
+  font-size: 13px;
+}
+
+.video-wrapper {
+  overflow: hidden;
+
+  border: 1px solid #34363b;
+  border-radius: 10px;
+
+  background: #000;
+
+  box-shadow:
+    0 15px 35px rgba(0, 0, 0, 0.65);
 }
 
 .player video {
   display: block;
+
   width: 100%;
-  max-width: 800px;
   height: auto;
 }
 
+.finish-button {
+  margin-top: 25px;
+
+  padding: 11px 22px;
+
+  border: 1px solid #34363b;
+  border-radius: 6px;
+
+  background: #17191d;
+  color: #b9b6ae;
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.finish-button:hover {
+  color: #f2f0eb;
+  border-color: #c9a45c;
+  background: #1e2126;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Celular */
+
 @media (max-width: 600px) {
   .game {
-    padding: 15px;
+    padding: 20px 14px 45px;
+  }
+
+  .game-header {
+    margin: 20px auto 30px;
+  }
+
+  .game-header h1 {
+    font-size: 24px;
+  }
+
+  .game-header p {
+    font-size: 13px;
   }
 
   .cards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
     gap: 10px;
+  }
+
+  .card {
+    border-radius: 6px;
+  }
+
+  .check {
+    top: 5px;
+    right: 5px;
+
+    width: 25px;
+    height: 25px;
+
+    font-size: 14px;
+  }
+
+  .section-title {
+    font-size: 11px;
+  }
+
+  .selected-count {
+    font-size: 10px;
+  }
+
+  .start-button {
+    width: 100%;
   }
 }
 </style>

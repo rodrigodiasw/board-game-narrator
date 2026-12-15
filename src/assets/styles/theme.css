@@ -1,0 +1,218 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+:root {
+    /* Fundo */
+    --bg-main: #101114;
+    --bg-surface: #17191d;
+    --bg-surface-light: #1e2126;
+
+    /* Board game */
+    --board-dark: #151619;
+    --board-border: #34363b;
+    --board-highlight: #4a4d54;
+
+    /* Cores principais */
+    --accent-red: #b32626;
+    --accent-red-light: #e04747;
+    --accent-gold: #c9a45c;
+    --accent-blue: #3b6ea8;
+
+    /* Texto */
+    --text-primary: #f2f0eb;
+    --text-secondary: #b9b6ae;
+    --text-muted: #77756f;
+
+    /* Efeitos */
+    --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.45);
+    --shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.65);
+
+    /* Bordas */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+}
+
+body {
+    background:
+        radial-gradient(circle at center,
+            rgba(255, 255, 255, 0.025),
+            transparent 60%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px),
+        linear-gradient(90deg,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px),
+        var(--bg-main);
+
+    background-size:
+        auto,
+        32px 32px,
+        32px 32px,
+        auto;
+}
+
+.board {
+    width: min(1200px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 32px;
+
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.015),
+            rgba(255, 255, 255, 0.015)),
+        var(--board-dark);
+
+    border: 1px solid var(--board-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* PADRONIZAR TÍTULOS */
+.game-title {
+    margin: 0;
+    color: var(--text-primary);
+
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+
+    text-align: center;
+}
+
+.game-subtitle {
+    margin: 8px 0 0;
+
+    color: var(--text-secondary);
+
+    font-size: 1rem;
+    text-align: center;
+}
+
+/* STYLE DOS BOTÕES */
+.board-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 10px 22px;
+
+    border: 1px solid var(--board-highlight);
+    border-radius: var(--radius-sm);
+
+    background:
+        linear-gradient(180deg,
+            var(--accent-red-light),
+            var(--accent-red));
+
+    color: #fff;
+
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.4);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        filter 0.15s ease;
+}
+
+.board-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.5);
+
+    filter: brightness(1.1);
+}
+
+.board-button:active {
+    transform: translateY(0);
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 8px 14px;
+
+    border: 1px solid var(--board-border);
+    border-radius: var(--radius-sm);
+
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+
+    font-family: inherit;
+    font-size: 0.9rem;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.back-button:hover {
+    background: var(--bg-surface-light);
+    color: var(--text-primary);
+}
+
+/* BASE DOS CARDS */
+.game-card {
+    position: relative;
+    overflow: hidden;
+
+    background: var(--bg-surface);
+
+    border: 1px solid var(--board-border);
+    border-radius: var(--radius-md);
+
+    box-shadow: var(--shadow-card);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+
+    border-color: var(--accent-gold);
+
+    box-shadow: var(--shadow-hover);
+}
+
+/* ESTADO SELECIONADO */
+.game-card.selected {
+    border-color: var(--accent-gold);
+
+    box-shadow:
+        0 0 0 2px rgba(201, 164, 92, 0.25),
+        0 12px 30px rgba(0, 0, 0, 0.6);
+
+    transform: translateY(-4px);
+}
