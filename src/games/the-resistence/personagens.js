@@ -34,4 +34,18 @@ export const personagens = [
         video: `${import.meta.env.BASE_URL}games/the-resistence/videos/espiao-cego-comandante.mp4`,
         imagem: `${import.meta.env.BASE_URL}games/the-resistence/cards/espiao-cego-comandante.png`,
     },
+    {
+        id: 'operacao-completa',
+        nome: 'Operação Completa',
+        ordem: 60,
+        video: `${import.meta.env.BASE_URL}games/the-resistence/videos/operacao-completa.mp4`,
+        imagem: `${import.meta.env.BASE_URL}games/the-resistence/cards/operacao-completa.png`,
+    },
+    {
+        id: 'desertores',
+        nome: 'Desertores',
+        ordem: 70,
+        video: `${import.meta.env.BASE_URL}games/the-resistence/videos/desertores.mp4`,
+        imagem: `${import.meta.env.BASE_URL}games/the-resistence/cards/desertores.png`,
+    },
 ]
